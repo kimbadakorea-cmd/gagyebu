@@ -1,5 +1,5 @@
 // 화면 파일은 먼저 네트워크에서, 안 되면 저장해 둔 것으로 연다. 가계부 데이터 요청은 건드리지 않는다.
-const N='gb-6', FILES=['./','manifest.webmanifest','icon-192.png','icon-180.png'];
+const N='gb-7', FILES=['./','manifest.webmanifest','icon-192.png','icon-180.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(N).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('gb-')&&x!==N).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{
