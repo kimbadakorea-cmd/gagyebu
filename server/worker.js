@@ -73,11 +73,11 @@ async function push(db, subs, title, body, tag = "") {
   return r.filter(Boolean).length;
 }
 /* 알림 내역: 폰 알림을 켜지 않았어도 앱의 종 버튼에서 볼 수 있게 남긴다 */
-const note = (db, mem, title, body) => db.batch([q(db, "insert into noti(mem,title,body,at) values(?,?,?,?)", mem, title, body.slice(0, 1200), Date.now()), q(db, "delete from noti where mem=?1 and id not in (select id from noti where mem=?1 order by id desc limit 100)", mem)]);
+const note = (db, mem, title, body, who = null) => db.batch([q(db, "insert into noti(mem,title,body,at,who) values(?,?,?,?,?)", mem, title, body.slice(0, 1200), Date.now(), who), q(db, "delete from noti where mem=?1 and id not in (select id from noti where mem=?1 order by id desc limit 100)", mem)]);
 const mySubs = (db, mem) => all(db, "select ep,k from sub where mem=?", mem);
 async function tellOthers(db, me, title, body, amt = 0) {
   const g = {}; for (const r of await all(db, "select m.id, m.prefs, s.ep, s.k from mem m left join sub s on s.mem=m.id where m.fam=? and m.active=1 and m.joined=1 and m.id<>?", me.fam, me.id)) (g[r.id] ||= []).push(r);
-  for (const [id, l] of Object.entries(g)) { const p = prefs(l[0].prefs), big = p.big && amt >= p.lim; if (!p.rec && !big) continue; const t = big ? "큰 금액 · " + title : title; await note(db, id, t, body); await push(db, l.filter((x) => x.ep), t, body); }
+  for (const [id, l] of Object.entries(g)) { const p = prefs(l[0].prefs), big = p.big && amt >= p.lim; if (!p.rec && !big) continue; const t = big ? "큰 금액 · " + title : title; await note(db, id, t, body, me.id); await push(db, l.filter((x) => x.ep), t, body); }
 }
 
 /* 요약: 화면과 같은 규칙으로 고정지출을 펼친다 */
@@ -167,7 +167,7 @@ async function handle(db, b, ip, later) {
   switch (b.op) {
     case "me": return { v: me.v, un: me.un, me: me.id, owner: !!me.owner, fam: me.fname, prefs: prefs(me.prefs), vapid: (await getKeys(db)).pub, members: await mems(db, fam) };
     case "ver": return { v: me.v, un: me.un };
-    case "noti": { const [l] = await db.batch([q(db, "select title,body,at from noti where mem=? order by id desc limit 100", me.id), q(db, "update mem set nseen=? where id=?", Date.now(), me.id)]); return { seen: me.nseen, list: l.results }; }
+    case "noti": { const [l] = await db.batch([q(db, "select title,body,at,who from noti where mem=? order by id desc limit 100", me.id), q(db, "update mem set nseen=? where id=?", Date.now(), me.id)]); return { seen: me.nseen, list: l.results }; }
     case "pull": {
       const cols = (Array.isArray(b.cols) ? b.cols : []).filter((c) => typeof c === "string" && COL.test(c)).slice(0, 80), docs = Object.fromEntries(cols.map((c) => [c, {}]));
       if (cols.length) for (const r of await all(db, `select col,id,data from doc where fam=? and col in (${cols.map(() => "?").join()})`, fam, ...cols)) docs[r.col][r.id] = JSON.parse(r.data);

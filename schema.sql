@@ -12,6 +12,6 @@ create table tries (id integer primary key, ip text not null, kind text not null
 create index tries_at on tries(kind, at);
 create table kv (k text primary key, v text not null);
 create table sent (mem text not null references mem(id) on delete cascade, day text not null, primary key (mem, day)) without rowid;
-create table noti (id integer primary key, mem text not null references mem(id) on delete cascade, title text not null, body text not null, at integer not null);
+create table noti (id integer primary key, mem text not null references mem(id) on delete cascade, title text not null, body text not null, at integer not null, who text);
 create index noti_mem on noti(mem, at);
 create table pic (mem text primary key references mem(id) on delete cascade, data text not null);

@@ -202,7 +202,15 @@ dialog{border-radius:32px 32px 0 0}dialog::backdrop{background:#3b2f3a80}#hd{pad
 .li{min-height:58px}.li:last-child{border-bottom:0}.hi{padding:4px 4px 14px}.hi .av{width:58px;height:58px;font-size:23px}
 dialog.top{margin:0 auto auto;border-radius:0 0 32px 32px;padding-top:var(--t);max-height:min(78%,680px)}
 @media(prefers-reduced-motion:no-preference){dialog.top[open]{animation-name:dn}@keyframes dn{from{transform:translateY(-40px);opacity:.4}}}
-.no{display:grid;grid-template-columns:10px 1fr auto;gap:2px 10px;padding:13px 0;border-bottom:1px solid var(--line)}.no:last-child{border:0}.no i{width:8px;height:8px;border-radius:50%;margin-top:8px}.no.new i{background:var(--fill)}.no p{grid-column:2/-1;color:var(--sub);font-size:15px;white-space:pre-line;overflow-wrap:anywhere}.no small{font-size:13px;color:var(--sub);white-space:nowrap;padding-top:2px}
+.no{display:grid;grid-template-columns:42px 1fr auto;gap:0 12px;padding:13px 0;border-bottom:1px solid var(--line)}.no:last-child{border:0}.no p{grid-column:2/-1;color:var(--sub);font-size:15px;white-space:pre-line;overflow-wrap:anywhere}.no small{font-size:13px;color:var(--sub);white-space:nowrap;padding-top:2px}
+.nf{grid-row:1/3;position:relative;width:42px;height:42px}.nf .av{width:42px;height:42px;font-size:16px}.nb{background:var(--mist);color:var(--ac)}.nb svg{width:21px;height:21px}.no.new .nf::after{content:'';position:absolute;top:-1px;right:-1px;width:11px;height:11px;border-radius:50%;background:var(--fill);box-shadow:0 0 0 2px #fff}
+.icw{position:relative;width:46px;height:46px}.icw .av{position:absolute;right:-5px;bottom:-4px;width:22px;height:22px;font-size:11px;border:2px solid #fff;box-shadow:0 0 0 1.5px var(--k)}
+.fs{display:flex;margin-top:3px;padding-left:4px}.fs .av{width:18px;height:18px;font-size:10px;margin-left:-4px;box-shadow:0 0 0 1.5px var(--k),0 0 0 2.5px #fff;letter-spacing:0}.fs em{font-style:normal;font-size:11px;color:var(--sub);margin-left:3px;line-height:18px}
+.cal button{height:78px}
+.ds{display:flex;flex-wrap:wrap;gap:8px;padding:6px 0 4px}.ds span{display:flex;align-items:center;gap:7px;border-radius:18px;padding:5px 13px 5px 6px;font-size:14px}.ds .av{width:26px;height:26px;font-size:12px}
+.wh{display:grid;grid-template-columns:repeat(auto-fit,minmax(76px,1fr));gap:8px}.wh label{position:relative}.wh input{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0}.wh span{display:grid;justify-items:center;gap:7px;padding:12px 4px 10px;border-radius:22px;background:#fff8f3;font-size:14px}.wh b{font-weight:600;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.wh .av{width:48px;height:48px;font-size:19px}
+.wh :checked+span{background:var(--l);box-shadow:inset 0 0 0 2.5px var(--k)}.wh :checked+span b{font-weight:750}.wh :focus-visible+span{outline:2px solid var(--ac);outline-offset:2px}
+.nm{display:flex;align-items:center;gap:8px}.nm .av{width:30px;height:30px;font-size:13px}.who span{display:flex;align-items:center;justify-content:center;gap:5px;min-height:22px}.who span .av{width:20px;height:20px;font-size:11px}.cal .fs i.av{color:#fff;padding:0;font-size:10px}
 #gate{background:var(--bg)}#gate .art{position:relative;height:min(46vh,380px);margin:14px 0 26px;border-radius:40px;background:var(--grad);overflow:hidden}
 .art em{position:absolute;border-radius:50%;width:150px;height:150px;top:20%}.art em:nth-child(1){left:calc(50% - 128px);background:#ffd9c9}.art em:nth-child(2){left:calc(50% - 22px);background:#dccfff;mix-blend-mode:multiply}
 .art span{position:absolute;left:50%;bottom:11%;transform:translateX(-50%) rotate(-3deg);background:#fff;color:var(--ink);border-radius:24px;padding:12px 20px 12px 14px;display:flex;gap:12px;align-items:center;box-shadow:0 14px 30px #7a2c5a40;white-space:nowrap;font-weight:700}.art small{display:block;color:var(--sub);font-weight:500;font-size:13px}
@@ -233,7 +241,7 @@ const DEF={out:[['food','식비'],['cafe','외식·카페'],['bus','교통'],['h
 for(const k in DEF)DEF[k]=DEF[k].map(([id,n])=>({id,n}));
 const CC={food:['#d9572b','#fff0e9'],cafe:['#a9682e','#f8efe4'],bus:['#0e8a63','#e3f8f0'],home:['#b8740f','#fff3d6'],phone:['#5b6fd6','#e9edff'],life:['#0f8a9c','#e0f6f9'],med:['#d0405a','#ffe8ec'],shop:['#a24fc0','#f7e9fc'],fun:['#7557d6','#eee9ff'],gift:['#d4467f','#ffe7f1'],ins:['#3f79c4','#e6f1ff'],pay:['#147d5c','#e0f5ec'],plus:['#147d5c','#e0f5ec'],tag:['#8a6d4b','#f6eee4'],etc:['#7d6c77','#f3eef1']};
 const PC=[['#f07a55','#ffe9e1'],['#8468dd','#ece6ff'],['#c98712','#fff3d6'],['#23946d','#e0f5ec'],['#4583d0','#e4f0ff'],['#d4568a','#ffe7f1'],['#5f8f2f','#eef7e0'],['#8a6d4b','#f6eee4']];
-const cc=id=>CC[IA[id]||id]||CC.tag, pc=w=>PC[Math.max(0,P().findIndex(m=>m.id===w))%PC.length], pics={}, av=w=>pics[w]?`<img class="av" src="${esc(pics[w])}" alt="">`:`<i class="av" style="background:${pc(w)[0]}">${esc([...(mem(w)?.name||'?')][0])}</i>`;
+const cc=id=>CC[IA[id]||id]||CC.tag, pc=w=>PC[Math.max(0,P().findIndex(m=>m.id===w))%PC.length], pics={}, av=w=>pics[w]?`<img class="av" style="--k:${pc(w)[0]}" src="${esc(pics[w])}" alt="">`:`<i class="av" style="--k:${pc(w)[0]};background:${pc(w)[0]}">${esc([...(mem(w)?.name||'?')][0])}</i>`;
 const IA={gift2:'gift',int:'ins',etc2:'etc'}, ic=id=>`<span class="ic" style="color:${cc(id)[0]};background:${cc(id)[1]}"><svg class="i" viewBox="0 0 24 24"><path d="${ICON[IA[id]||id]||ICON.tag}"/></svg></span>`;
 const KIND={cash:'입출금',save:'예금·적금',inv:'투자',real:'부동산·보증금',etc:'기타 자산',debt:'대출·빚'};
 
@@ -257,7 +265,7 @@ function entries(m){
 let wf='all'; /* 조회할 사람: all 또는 구성원 id */
 const mine=l=>wf==='all'?l:l.filter(e=>e.who===wf);
 const raw=(m,t)=>entries(m).filter(e=>e.type===t&&!e.fut), done=(m,t)=>mine(raw(m,t));
-const pick=()=>{const o=raw(ym,'out'),n=w=>sum(w==='all'?o:o.filter(e=>e.who===w));return `<div class="who" role="group" aria-label="누가 결제한 돈을 볼지">${['all',...P().filter(m=>m.active||o.some(e=>e.who===m.id)).map(m=>m.id)].map(w=>`<button id="w-${w}" data-wf="${w}" aria-pressed="${w===wf}"><span>${w==='all'?'전체':esc(name(w))}</span><b>${short(n(w))}</b></button>`).join('')}</div>`}, wn=()=>wf==='all'?'':esc(name(wf))+' · ';
+const pick=()=>{const o=raw(ym,'out'),n=w=>sum(w==='all'?o:o.filter(e=>e.who===w));return `<div class="who" role="group" aria-label="누가 결제한 돈을 볼지">${['all',...P().filter(m=>m.active||o.some(e=>e.who===m.id)).map(m=>m.id)].map(w=>`<button id="w-${w}" data-wf="${w}" aria-pressed="${w===wf}"><span>${w==='all'?'전체':av(w)+esc(name(w))}</span><b>${short(n(w))}</b></button>`).join('')}</div>`}, wn=()=>wf==='all'?'':esc(name(wf))+' · ';
 
 function need(m){
   if(!db||M.has(m))return; const box={docs:null}; M.set(m,box);
@@ -276,11 +284,14 @@ async function wr(fn){for(let i=0;;i++)try{return await fn()}catch(e){if(e?.code
 const why=e=>e?.code==='quota_exceeded'?'저장 공간이 가득 찼어요.':'저장하지 못했어요. 연결을 확인하고 다시 눌러 주세요.';
 
 /* 화면 */
-const line=e=>`<button class="tx ${e.fut?'fut':''}" data-tx="${esc(e.id)}" data-m="${esc(e.m)}">${ic(e.cat)}<span><b>${esc(e.memo||cat(e.type,e.cat).n)}</b><span class="sub">${esc(cat(e.type,e.cat).n)} · ${esc(name(e.who))}${e.id.startsWith('fx-')?' · 고정':''}</span></span><span class="a ${e.type==='in'?'in':''}">${e.type==='in'?'+':''}${won(e.amt)}</span></button>`;
+const line=e=>`<button class="tx ${e.fut?'fut':''}" data-tx="${esc(e.id)}" data-m="${esc(e.m)}"><span class="icw">${ic(e.cat)}${av(e.who)}</span><span><b>${esc(e.memo||cat(e.type,e.cat).n)}</b><span class="sub">${esc(cat(e.type,e.cat).n)} · ${esc(name(e.who))}${e.id.startsWith('fx-')?' · 고정':''}</span></span><span class="a ${e.type==='in'?'in':''}">${e.type==='in'?'+':''}${won(e.amt)}</span></button>`;
 function days(list){let h='',d='';for(const e of list){if(e.date!==d){d=e.date;const o=sum(list.filter(x=>x.date===d&&x.type==='out'));h+=`<div class="day"><span>${dlabel(d)}</span><span>${o?won(o):''}</span></div>`}h+=line(e)}return h}
 const bigN=n=>`<p class="big">${com(n)}<small>원</small></p>`;
 const wrap=h=>`<div class="wrap">${h}</div>`, sec=h=>`<section>${wrap(h)}</section>`;
 
+const payers=l=>{const g={};for(const e of l)if(e.type==='out')g[e.who]=(g[e.who]||0)+num(e.amt);return Object.entries(g).sort((a,b)=>b[1]-a[1])};
+const faces=l=>{const g=payers(l);return g.length?`<span class="fs">${g.slice(0,2).map(x=>av(x[0])).join('')}${g.length>2?`<em>+${g.length-2}</em>`:''}</span>`:''};
+const daysum=l=>{const g=payers(l);return g.length?`<div class="ds">${g.map(([w,n])=>`<span style="background:${pc(w)[1]}">${av(w)}${esc(name(w))} <b>${won(n)}</b></span>`).join('')}</div>`:''};
 const vs=()=>{const o=raw(ym,'out'),t=sum(o)||1;return `<div class="vs" role="group" aria-label="누가 결제한 돈을 볼지">${P().filter(m=>m.active||o.some(e=>e.who===m.id)).map(m=>{const n=sum(o.filter(e=>e.who===m.id)),k=pc(m.id);return `<button id="v-${esc(m.id)}" data-wf="${esc(m.id)}" aria-pressed="${wf===m.id}" style="--c:${k[0]};background:${k[1]}"><span>${av(m.id)}${esc(name(m.id))}</span><strong>${short(n)}원</strong><s><u style="width:${n/t*100}%;background:${k[0]}"></u></s></button>`}).join('')}</div>`};
 const V={
 home(){
@@ -299,9 +310,9 @@ cal(){
   need(ym); const all=mine(entries(ym)), f=wd(ym+'-01'), n=last(ym), T=today(); if(sel.slice(0,7)!==ym)sel=ym===T.slice(0,7)?T:ym+'-01';
   let g=[...WD].map(x=>`<i>${x}</i>`).join('')+'<span></span>'.repeat(f);
   for(let d=1;d<=n;d++){const k=ym+'-'+p2(d),e=all.filter(x=>x.date===k),o=sum(e.filter(x=>x.type==='out')),i=sum(e.filter(x=>x.type==='in'));
-    g+=`<button id="d${d}" data-day="${k}" class="${k===T?'td':''}" aria-pressed="${k===sel}" aria-label="${d}일 지출 ${won(o)} 수입 ${won(i)}"><b>${d}</b>${o?`<span class="${k>T?'fut':''}">${short(o)}</span>`:''}${i?`<span class="in">+${short(i)}</span>`:''}</button>`}
+    g+=`<button id="d${d}" data-day="${k}" class="${k===T?'td':''}" aria-pressed="${k===sel}" aria-label="${d}일 지출 ${won(o)} 수입 ${won(i)}"><b>${d}</b>${o?`<span class="${k>T?'fut':''}">${short(o)}</span>`:''}${i?`<span class="in">+${short(i)}</span>`:''}${faces(e)}</button>`}
   const s=all.filter(e=>e.date===sel);
-  return `<div class="wrap">${pick()}<div class="cal">${g}</div></div>`+sec(`<div class="row"><h2>${dlabel(sel)}</h2><button class="lnk" data-open="tx" data-date="${sel}">이 날에 적기</button></div>${s.length?s.map(line).join(''):'<p class="sub" style="padding:12px 0">적은 내역이 없어요</p>'}`);
+  return `<div class="wrap">${pick()}<div class="cal">${g}</div></div>`+sec(`<div class="row"><h2>${dlabel(sel)}</h2><button class="lnk" data-open="tx" data-date="${sel}">이 날에 적기</button></div>${daysum(s)}${s.length?s.map(line).join(''):'<p class="sub" style="padding:12px 0">적은 내역이 없어요</p>'}`);
 },
 stat(){
   const ms=[-5,-4,-3,-2,-1,0].map(k=>shift(ym,k)); ms.forEach(need);
@@ -310,7 +321,7 @@ stat(){
   const tr=ms.map(m=>sum(done(m,'out'))), tm=Math.max(...tr,1), ro=raw(ym,'out'), rt=sum(ro), pp=P().map(m=>({m,s:sum(ro.filter(e=>e.who===m.id))})).filter(x=>x.s).sort((a,b)=>b.s-a.s);
   return `<div class="wrap">${pick()}<div class="hero"><p class="lb">${wn()}${+ym.slice(5)}월 지출</p>${bigN(t)}<p class="cmp">${r.length?`${esc(cat('out',r[0].id).n)}에 가장 많이 썼어요`:'지출을 적으면 분류별로 정리해 드려요'}</p></div></div>`+(r.length?sec(`<h2>어디에 썼나</h2><div class="bars">${r.map(x=>`<button class="bar" style="--c:${cc(x.id)[0]}" data-cat="${esc(x.id)}"><span class="row"><span><b>${esc(cat('out',x.id).n)}</b> <span class="sub">${Math.round(x.s/t*100)}%</span></span><b>${won(x.s)}</b></span><div class="tr"><u style="width:${x.s/mx*100}%"></u></div></button>`).join('')}</div>`):'')
   +sec(`<h2>${wn()}최근 6개월 지출</h2><div class="cols">${ms.map((m,i)=>`<button id="c${i}" data-ym="${m}" class="${m===ym?'on':''}" aria-label="${+m.slice(5)}월 ${won(tr[i])}">${tr[i]?short(tr[i]):''}<u style="height:${tr[i]/tm*130}px"></u>${+m.slice(5)}월</button>`).join('')}</div>`)
-  +(rt?sec(`<h2>누가 결제했나</h2><div class="bars">${pp.map(x=>`<div class="bar" style="--c:${pc(x.m.id)[0]}"><span class="row"><span><b>${esc(name(x.m.id))}</b> <span class="sub">${Math.round(x.s/rt*100)}%</span></span><b>${won(x.s)}</b></span><div class="tr"><u style="width:${x.s/pp[0].s*100}%"></u></div></div>`).join('')}</div>`):'');
+  +(rt?sec(`<h2>누가 결제했나</h2><div class="bars">${pp.map(x=>`<div class="bar" style="--c:${pc(x.m.id)[0]}"><span class="row"><span class="nm">${av(x.m.id)}<b>${esc(name(x.m.id))}</b> <span class="sub">${Math.round(x.s/rt*100)}%</span></span><b>${won(x.s)}</b></span><div class="tr"><u style="width:${x.s/pp[0].s*100}%"></u></div></div>`).join('')}</div>`):'');
 },
 asset(){
   const A=Object.entries(D.asset||{}).map(([id,x])=>({...x,id})), G=Object.entries(D.goal||{}).map(([id,x])=>({...x,id})).sort((a,b)=>num(a.at)-num(b.at));
@@ -379,7 +390,7 @@ const F={
  act:(del,save='저장')=>`<p id="err" role="alert"></p><div class="act">${del?`<button type="button" class="btn g" id="del">${del}</button>`:''}<button class="btn" id="ok">${save}</button></div>`
 };
 const catg=(t,v)=>cats(t).filter(c=>!c.x||c.id===v).map(c=>`<label><input type="radio" id="f-cat-${esc(c.id)}" name="cat" value="${esc(c.id)}" ${c.id===v?'checked':''}><span>${ic(c.id)}${esc(c.n)}</span></label>`).join('');
-const whoL=t=>t==='in'?'누가 받았나요':'누가 결제했나요', who=(v,t)=>F.seg('who',here(v).map(m=>[m.id,name(m.id)]),v,whoL(t)), TY=[['out','지출'],['in','수입']];
+const whoL=t=>t==='in'?'누가 받았나요':'누가 결제했나요', who=(v,t)=>`<fieldset class="f"><legend>${whoL(t)}</legend><div class="wh">${here(v).map(m=>`<label style="--k:${pc(m.id)[0]};--l:${pc(m.id)[1]}"><input type="radio" id="f-who-${esc(m.id)}" name="who" value="${esc(m.id)}" ${m.id===v?'checked':''}><span>${av(m.id)}<b>${esc(name(m.id))}</b></span></label>`).join('')}</div></fieldset>`, TY=[['out','지출'],['in','수입']];
 const amtOf=d=>+String(d.amt||'').replace(/\D/g,'');
 const bad=m=>{throw {msg:m}};
 const ref=(m,id)=>db.doc(path(m)+'/'+id), fresh=c=>db.collection(c).doc().id;
@@ -493,7 +504,7 @@ cats({t='out'}={}){
 const ago=t=>{const m=Math.floor((Date.now()-t)/60000);if(m<1)return '방금';if(m<60)return m+'분 전';if(m<1440&&iso(new Date(t))===today())return Math.floor(m/60)+'시간 전';const d=new Date(t);return d.getMonth()+1+'월 '+d.getDate()+'일'};
 async function noti(){
   open('noti'); const mine=now;
-  try{const x=await wr(()=>api('noti'));if(now!==mine)return;$('#nl').innerHTML=x.list.length?x.list.map(n=>`<div class="no ${n.at>x.seen?'new':''}"><i></i><b>${esc(n.title)}</b><small>${ago(n.at)}</small><p>${esc(n.body)}</p></div>`).join(''):'<p class="sub" style="padding:14px 0">아직 온 알림이 없어요. 가족이 적거나 요약이 오면 여기에 쌓여요.</p>';A.un=0;keep();draw()}
+  try{const x=await wr(()=>api('noti'));if(now!==mine)return;$('#nl').innerHTML=x.list.length?x.list.map(n=>`<div class="no ${n.at>x.seen?'new':''}"><span class="nf">${n.who&&mem(n.who)?av(n.who):'<i class="av nb"><svg class="i" viewBox="0 0 24 24"><path d="M6 10a6 6 0 0112 0c0 5 2 6 2 7H4c0-1 2-2 2-7zM10 20.500h4"/></svg></i>'}</span><b>${esc(n.title)}</b><small>${ago(n.at)}</small><p>${esc(n.body)}</p></div>`).join(''):'<p class="sub" style="padding:14px 0">아직 온 알림이 없어요. 가족이 적거나 요약이 오면 여기에 쌓여요.</p>';A.un=0;keep();draw()}
   catch(e){if(now===mine)$('#nl').innerHTML=`<p class="sub" style="padding:14px 0">${esc(e.msg||'알림을 불러오지 못했어요. 닫고 다시 열어 주세요.')}</p>`}
 }
 const saveConf=n=>wr(()=>D.conf?.home?db.doc('conf/home').update(n):db.doc('conf/home').set(n));
