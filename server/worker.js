@@ -40,7 +40,7 @@ async function famBy(db, ip, raw) {
   await ok(); return f;
 }
 async function auth(db, t) {
-  const m = typeof t === "string" && t.length === 64 ? await one(db, "select m.*, f.name as fname, f.v from ses s join mem m on m.id=s.mem join fam f on f.id=m.fam where s.h=? and m.active=1", await sha(t)) : null;
+  const m = typeof t === "string" && t.length === 64 ? await one(db, "select m.*, f.name as fname, f.v, (select count(*) from noti n where n.mem=m.id and n.at>m.nseen) as un from ses s join mem m on m.id=s.mem join fam f on f.id=m.fam where s.h=? and m.active=1", await sha(t)) : null;
   if (!m) throw new Err("out", "다시 들어와 주세요.", 401);
   return m;
 }
@@ -72,10 +72,12 @@ async function push(db, subs, title, body, tag = "") {
   }));
   return r.filter(Boolean).length;
 }
+/* 알림 내역: 폰 알림을 켜지 않았어도 앱의 종 버튼에서 볼 수 있게 남긴다 */
+const note = (db, mem, title, body) => db.batch([q(db, "insert into noti(mem,title,body,at) values(?,?,?,?)", mem, title, body.slice(0, 1200), Date.now()), q(db, "delete from noti where mem=?1 and id not in (select id from noti where mem=?1 order by id desc limit 100)", mem)]);
 const mySubs = (db, mem) => all(db, "select ep,k from sub where mem=?", mem);
 async function tellOthers(db, me, title, body, amt = 0) {
-  const g = {}; for (const r of await all(db, "select m.id, m.prefs, s.ep, s.k from mem m join sub s on s.mem=m.id where m.fam=? and m.active=1 and m.id<>?", me.fam, me.id)) (g[r.id] ||= []).push(r);
-  for (const l of Object.values(g)) { const p = prefs(l[0].prefs), big = p.big && amt >= p.lim; if (p.rec || big) await push(db, l, big ? "큰 금액 · " + title : title, body); }
+  const g = {}; for (const r of await all(db, "select m.id, m.prefs, s.ep, s.k from mem m left join sub s on s.mem=m.id where m.fam=? and m.active=1 and m.joined=1 and m.id<>?", me.fam, me.id)) (g[r.id] ||= []).push(r);
+  for (const [id, l] of Object.entries(g)) { const p = prefs(l[0].prefs), big = p.big && amt >= p.lim; if (!p.rec && !big) continue; const t = big ? "큰 금액 · " + title : title; await note(db, id, t, body); await push(db, l.filter((x) => x.ep), t, body); }
 }
 
 /* 요약: 화면과 같은 규칙으로 고정지출을 펼친다 */
@@ -111,10 +113,10 @@ export async function digest(db, fam, today, p) {
 }
 async function hourly(db, time) {
   const k = new Date(time + 9 * 60 * MIN), today = k.toISOString().slice(0, 10), hour = k.getUTCHours(), g = {};
-  for (const r of await all(db, "select m.id, m.fam, m.prefs, s.ep, s.k from mem m join sub s on s.mem=m.id where m.active=1 and coalesce(json_extract(m.prefs,'$.hour'),21)=? and not exists (select 1 from sent x where x.mem=m.id and x.day=?)", hour, today)) (g[r.id] ||= []).push(r);
+  for (const r of await all(db, "select m.id, m.fam, m.prefs, s.ep, s.k from mem m left join sub s on s.mem=m.id where m.active=1 and m.joined=1 and coalesce(json_extract(m.prefs,'$.hour'),21)=? and not exists (select 1 from sent x where x.mem=m.id and x.day=?)", hour, today)) (g[r.id] ||= []).push(r);
   for (const [id, l] of Object.entries(g)) {
     if (!(await one(db, "insert or ignore into sent values(?,?) returning mem", id, today))) continue;
-    try { const x = await digest(db, l[0].fam, today, prefs(l[0].prefs)); if (x.length) await push(db, l, "우리집 가계부", x.join("\n"), "digest"); } catch (e) { console.error(e); }
+    try { const x = await digest(db, l[0].fam, today, prefs(l[0].prefs)); if (x.length) { await note(db, id, "오늘의 가계부", x.join("\n")); await push(db, l.filter((x) => x.ep), "우리집 가계부", x.join("\n"), "digest"); } } catch (e) { console.error(e); }
   }
   if (hour === 4) await db.batch([q(db, "delete from sent where day < ?", addDay(today, -7)), q(db, "delete from code where exp < ?", time)]);
 }
@@ -163,8 +165,9 @@ async function handle(db, b, ip, later) {
   }
   const me = await auth(db, b.t), fam = me.fam, active = async () => (await mems(db, fam)).filter((m) => m.active);
   switch (b.op) {
-    case "me": return { v: me.v, me: me.id, owner: !!me.owner, fam: me.fname, prefs: prefs(me.prefs), vapid: (await getKeys(db)).pub, members: await mems(db, fam) };
-    case "ver": return { v: me.v };
+    case "me": return { v: me.v, un: me.un, me: me.id, owner: !!me.owner, fam: me.fname, prefs: prefs(me.prefs), vapid: (await getKeys(db)).pub, members: await mems(db, fam) };
+    case "ver": return { v: me.v, un: me.un };
+    case "noti": { const [l] = await db.batch([q(db, "select title,body,at from noti where mem=? order by id desc limit 100", me.id), q(db, "update mem set nseen=? where id=?", Date.now(), me.id)]); return { seen: me.nseen, list: l.results }; }
     case "pull": {
       const cols = (Array.isArray(b.cols) ? b.cols : []).filter((c) => typeof c === "string" && COL.test(c)).slice(0, 80), docs = Object.fromEntries(cols.map((c) => [c, {}]));
       if (cols.length) for (const r of await all(db, `select col,id,data from doc where fam=? and col in (${cols.map(() => "?").join()})`, fam, ...cols)) docs[r.col][r.id] = JSON.parse(r.data);
