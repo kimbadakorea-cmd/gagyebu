@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>우리집 가계부</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src https://cdn.jsdelivr.net; img-src 'self' data:; connect-src 'self' https://rfgdrgacqxedtxgxraby.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src https://cdn.jsdelivr.net; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#ffffff">
@@ -486,7 +486,7 @@ document.addEventListener('click',e=>{
 
 
 /* 서버 연결 */
-const API=window.__API||'https://rfgdrgacqxedtxgxraby.supabase.co/functions/v1/api', LS={get(k){try{return JSON.parse(localStorage.getItem('gb.'+k))}catch{return null}},set(k,v){try{localStorage.setItem('gb.'+k,JSON.stringify(v))}catch{}},clear(){try{for(const k of Object.keys(localStorage))if(k.startsWith('gb.')||k==='seen')localStorage.removeItem(k)}catch{}}};
+const API=window.__API||'/api', LS={get(k){try{return JSON.parse(localStorage.getItem('gb.'+k))}catch{return null}},set(k,v){try{localStorage.setItem('gb.'+k,JSON.stringify(v))}catch{}},clear(){try{for(const k of Object.keys(localStorage))if(k.startsWith('gb.')||k==='seen')localStorage.removeItem(k)}catch{}}};
 const ios=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1), standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 let tok=LS.get('t'), V0=0, inst=null, reg=null, pushOn=false;
 async function api(op,b={}){

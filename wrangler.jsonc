@@ -1,0 +1,10 @@
+{
+  "name": "gagyebu",
+  "main": "server/worker.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": ["/api"] },
+  "d1_databases": [{ "binding": "DB", "database_name": "gagyebu", "database_id": "c70a9d52-61a9-4ca5-b656-5effb056bfab" }],
+  "triggers": { "crons": ["0 * * * *"] },
+  "observability": { "enabled": true }
+}

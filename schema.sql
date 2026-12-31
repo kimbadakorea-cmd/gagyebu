@@ -1,0 +1,14 @@
+create table fam (id text primary key, name text not null, rec text unique, v integer not null default 1, at integer not null);
+create table mem (id text primary key, fam text not null references fam(id) on delete cascade, name text not null, active integer not null default 1, joined integer not null default 0, owner integer not null default 0, prefs text not null default '{}', n integer not null default 0);
+create index mem_fam on mem(fam);
+create table ses (h text primary key, mem text not null references mem(id) on delete cascade, at integer not null);
+create index ses_mem on ses(mem);
+create table sub (ep text primary key, mem text not null references mem(id) on delete cascade, k text not null, at integer not null);
+create index sub_mem on sub(mem);
+create table code (c text primary key, fam text not null references fam(id) on delete cascade, exp integer not null);
+create index code_fam on code(fam);
+create table doc (fam text not null references fam(id) on delete cascade, col text not null, id text not null, data text not null, primary key (fam, col, id)) without rowid;
+create table tries (id integer primary key, ip text not null, kind text not null, at integer not null);
+create index tries_at on tries(kind, at);
+create table kv (k text primary key, v text not null);
+create table sent (mem text not null references mem(id) on delete cascade, day text not null, primary key (mem, day)) without rowid;
