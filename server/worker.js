@@ -46,7 +46,7 @@ async function auth(db, t) {
 }
 const session = async (db, mem) => { const t = rnd(32); await run(db, "insert into ses values(?,?,?)", await sha(t), mem, Date.now()); return t; };
 const addMem = (db, id, fam, name, joined, owner) => q(db, "insert into mem(id,fam,name,joined,owner,n) values(?1,?2,?3,?4,?5,(select count(*) from mem where fam=?2))", id, fam, name, joined, owner);
-const mems = async (db, fam) => (await all(db, "select id,name,active,joined,owner from mem where fam=? order by n, id", fam)).map((m) => ({ ...m, active: !!m.active, joined: !!m.joined, owner: !!m.owner }));
+const mems = async (db, fam) => (await all(db, "select id,name,active,joined,owner,pv from mem where fam=? order by n, id", fam)).map((m) => ({ ...m, active: !!m.active, joined: !!m.joined, owner: !!m.owner }));
 
 /* 알림 */
 const PREF = { rec: true, sum: true, fix: true, big: true, month: true, hour: 21, lim: 100000 };
@@ -175,6 +175,12 @@ async function handle(db, b, ip, later) {
     }
     case "set": case "upd": case "del": return write(db, me, b, later);
     case "name": { const n = text(b.name, 10, "이름"), l = await active(), id = me.id; if (l.some((x) => x.name === n && x.id !== id)) bad("이미 있는 이름이에요."); await run(db, "update mem set name=? where id=?", n, id); return { v: await bump(db, fam) }; }
+    case "pic": {
+      const d = b.data; if (d !== null && !(typeof d === "string" && d.length < 60000 && /^data:image\/jpeg;base64,\/9j\/[A-Za-z0-9+/]+={0,2}$/.test(d))) bad("이 사진은 쓸 수 없어요.");
+      const r = await db.batch([d ? q(db, "insert into pic values(?,?) on conflict do update set data=excluded.data", me.id, d) : q(db, "delete from pic where mem=?", me.id), q(db, "update mem set pv=? where id=?", d ? Date.now() : 0, me.id), q(db, BUMP, fam)]);
+      return { v: r[2].results[0].v };
+    }
+    case "pics": { const ids = (Array.isArray(b.ids) ? b.ids : []).slice(0, 20).map(String); return { pics: ids.length ? Object.fromEntries((await all(db, `select p.mem, p.data from pic p join mem m on m.id=p.mem where m.fam=? and p.mem in (${ids.map(() => "?").join()})`, fam, ...ids)).map((x) => [x.mem, x.data])) : {} }; }
     case "fam": await run(db, "update fam set name=? where id=?", text(b.name, 20, "가족 이름"), fam); return { v: await bump(db, fam) };
     case "prefs": { const p = {}, x = b.prefs || {}; for (const k of ["rec", "sum", "fix", "big", "month"]) p[k] = !!x[k]; p.hour = Math.min(23, Math.max(0, Math.trunc(+x.hour) || 0)); p.lim = Math.max(1, Math.trunc(+x.lim) || PREF.lim); await run(db, "update mem set prefs=? where id=?", JSON.stringify(p), me.id); return { prefs: p }; }
     case "addm": { const n = text(b.name, 10, "이름"), l = await active(); if (l.length >= 8) bad("가족은 8명까지예요."); if (l.some((x) => x.name === n)) bad("이미 있는 이름이에요."); await addMem(db, "m" + rnd(6), fam, n, 0, 0).run(); return { v: await bump(db, fam) }; }
@@ -195,7 +201,7 @@ async function handle(db, b, ip, later) {
       const out = b.op === "leave", id = out ? me.id : String(b.mem), l = await active(), rest = l.filter((m) => m.joined && m.id !== id);
       if (!out && (!me.owner || id === me.id)) bad("가족을 만든 사람만 내보낼 수 있어요."); if (!l.some((m) => m.id === id)) bad("이미 나간 구성원이에요.");
       if (out && !rest.length) { if (!b.wipe) throw new Err("last", "마지막 구성원이에요."); await run(db, "delete from fam where id=?", fam); return { wiped: true }; }
-      const r = await db.batch([q(db, "update mem set active=0, joined=0, owner=0 where id=?", id), q(db, "delete from ses where mem=?", id), q(db, "delete from sub where mem=?", id), q(db, "delete from code where fam=?", fam),
+      const r = await db.batch([q(db, "update mem set active=0, joined=0, owner=0, pv=0 where id=?", id), q(db, "delete from pic where mem=?", id), q(db, "delete from ses where mem=?", id), q(db, "delete from sub where mem=?", id), q(db, "delete from code where fam=?", fam),
         q(db, "update fam set rec=null where id=?", fam), ...(out && me.owner ? [q(db, "update mem set owner=1 where id=?", rest[0].id)] : []), q(db, BUMP, fam)]);
       return { v: r.at(-1).results[0].v };
     }

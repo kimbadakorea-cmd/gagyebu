@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>우리집 가계부</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src https://cdn.jsdelivr.net; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src https://cdn.jsdelivr.net; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#fffaf6">
@@ -166,7 +166,10 @@ main>.wrap{padding:4px 16px 0}
 h2{letter-spacing:-.03em}
 header .wrap{padding:0 16px;height:60px}
 .av{flex:none;display:grid;place-items:center;border-radius:50%;color:#fff;font-weight:700;font-style:normal;line-height:1}
-#gear .av{width:34px;height:34px;font-size:14px}
+img.av{object-fit:cover;background:var(--soft)}#gear .av{width:34px;height:34px;font-size:14px}
+.vs .av{width:26px;height:26px;font-size:12px}.vs button>span{display:flex;align-items:center;gap:7px;margin-bottom:5px}.li .av{width:44px;height:44px;font-size:17px}
+.ph{position:relative;border-radius:50%}.ph svg{position:absolute;right:-4px;bottom:-3px;width:26px;height:26px;padding:5px;border-radius:50%;background:#fff;color:var(--ac);box-shadow:0 2px 8px #7a2c5a40}
+.pv{display:grid;justify-items:center;gap:18px;padding:8px 0 20px}.pv .av{width:148px;height:148px;font-size:54px}.pk{position:relative;display:grid;place-items:center;width:100%;background:var(--soft);border-radius:20px;min-height:54px;font-weight:700}.pk input{position:absolute;inset:0;opacity:0;width:100%;height:100%}.pk:focus-within{outline:2px solid var(--ac)}
 #bell{position:relative}#bell b{position:absolute;top:4px;right:3px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--fill);color:#fff;font-size:11px;line-height:18px;text-align:center;box-shadow:0 0 0 2px var(--bg)}
 .hero{position:relative;overflow:hidden;border-radius:32px;padding:22px 24px;color:#fff;background:var(--grad);box-shadow:0 12px 28px #d8658a3d}
 .hero{text-shadow:0 1px 6px #7a2c5a40}.hero .big{margin:2px 0 4px;font-weight:800;letter-spacing:-.045em}.hero .cmp,.hero .lb{font-weight:600}.hero .lb{font-size:15px}.hero.g{padding-bottom:0}
@@ -230,7 +233,7 @@ const DEF={out:[['food','식비'],['cafe','외식·카페'],['bus','교통'],['h
 for(const k in DEF)DEF[k]=DEF[k].map(([id,n])=>({id,n}));
 const CC={food:['#d9572b','#fff0e9'],cafe:['#a9682e','#f8efe4'],bus:['#0e8a63','#e3f8f0'],home:['#b8740f','#fff3d6'],phone:['#5b6fd6','#e9edff'],life:['#0f8a9c','#e0f6f9'],med:['#d0405a','#ffe8ec'],shop:['#a24fc0','#f7e9fc'],fun:['#7557d6','#eee9ff'],gift:['#d4467f','#ffe7f1'],ins:['#3f79c4','#e6f1ff'],pay:['#147d5c','#e0f5ec'],plus:['#147d5c','#e0f5ec'],tag:['#8a6d4b','#f6eee4'],etc:['#7d6c77','#f3eef1']};
 const PC=[['#f07a55','#ffe9e1'],['#8468dd','#ece6ff'],['#c98712','#fff3d6'],['#23946d','#e0f5ec'],['#4583d0','#e4f0ff'],['#d4568a','#ffe7f1'],['#5f8f2f','#eef7e0'],['#8a6d4b','#f6eee4']];
-const cc=id=>CC[IA[id]||id]||CC.tag, pc=w=>PC[Math.max(0,P().findIndex(m=>m.id===w))%PC.length], av=w=>`<i class="av" style="background:${pc(w)[0]}">${esc([...(mem(w)?.name||'?')][0])}</i>`;
+const cc=id=>CC[IA[id]||id]||CC.tag, pc=w=>PC[Math.max(0,P().findIndex(m=>m.id===w))%PC.length], pics={}, av=w=>pics[w]?`<img class="av" src="${esc(pics[w])}" alt="">`:`<i class="av" style="background:${pc(w)[0]}">${esc([...(mem(w)?.name||'?')][0])}</i>`;
 const IA={gift2:'gift',int:'ins',etc2:'etc'}, ic=id=>`<span class="ic" style="color:${cc(id)[0]};background:${cc(id)[1]}"><svg class="i" viewBox="0 0 24 24"><path d="${ICON[IA[id]||id]||ICON.tag}"/></svg></span>`;
 const KIND={cash:'입출금',save:'예금·적금',inv:'투자',real:'부동산·보증금',etc:'기타 자산',debt:'대출·빚'};
 
@@ -278,7 +281,7 @@ function days(list){let h='',d='';for(const e of list){if(e.date!==d){d=e.date;c
 const bigN=n=>`<p class="big">${com(n)}<small>원</small></p>`;
 const wrap=h=>`<div class="wrap">${h}</div>`, sec=h=>`<section>${wrap(h)}</section>`;
 
-const vs=()=>{const o=raw(ym,'out'),t=sum(o)||1;return `<div class="vs" role="group" aria-label="누가 결제한 돈을 볼지">${P().filter(m=>m.active||o.some(e=>e.who===m.id)).map(m=>{const n=sum(o.filter(e=>e.who===m.id)),k=pc(m.id);return `<button id="v-${esc(m.id)}" data-wf="${esc(m.id)}" aria-pressed="${wf===m.id}" style="--c:${k[0]};background:${k[1]}"><span>${esc(name(m.id))}</span><strong>${short(n)}원</strong><s><u style="width:${n/t*100}%;background:${k[0]}"></u></s></button>`}).join('')}</div>`};
+const vs=()=>{const o=raw(ym,'out'),t=sum(o)||1;return `<div class="vs" role="group" aria-label="누가 결제한 돈을 볼지">${P().filter(m=>m.active||o.some(e=>e.who===m.id)).map(m=>{const n=sum(o.filter(e=>e.who===m.id)),k=pc(m.id);return `<button id="v-${esc(m.id)}" data-wf="${esc(m.id)}" aria-pressed="${wf===m.id}" style="--c:${k[0]};background:${k[1]}"><span>${av(m.id)}${esc(name(m.id))}</span><strong>${short(n)}원</strong><s><u style="width:${n/t*100}%;background:${k[0]}"></u></s></button>`}).join('')}</div>`};
 const V={
 home(){
   const pm=shift(ym,-1); need(ym);need(pm);
@@ -326,11 +329,11 @@ function ask(){
 V.me=()=>{
   const ys=cols12(); ys.forEach(need); const o=raw(ym,'out').filter(e=>e.who===me), t=sum(o), all=sum(raw(ym,'out')), y=ys.reduce((s,m)=>s+sum(raw(m,'out').filter(e=>e.who===me)),0), inn=sum(raw(ym,'in').filter(e=>e.who===me));
   const g={}; for(const e of o)g[e.cat]=(g[e.cat]||0)+num(e.amt); const r=Object.entries(g).sort((a,b)=>b[1]-a[1]), li=(k,l,x='')=>`<button class="li" data-open="${k}" ${x}><b>${l}</b><span class="sub">›</span></button>`;
-  return `<div class="wrap"><div class="hi">${av(me)}<span><h2>${esc(name(me))}</h2><span class="sub">${esc(A.fam)}</span></span></div><div class="hero"><p class="lb">${+ym.slice(5)}월에 내가 결제한 돈</p>${bigN(t)}<p class="cmp">${all?`가족 지출의 ${Math.round(t/all*100)}%예요`:''}</p></div>
+  return `<div class="wrap"><div class="hi"><button class="ph" data-open="photo" aria-label="프로필 사진 바꾸기">${av(me)}<svg class="i" viewBox="0 0 24 24"><path d="M4 8h3.500L9 5.500h6L16.500 8H20v11H4z"/><circle cx="12" cy="13" r="3.300"/></svg></button><span><h2>${esc(name(me))}</h2><span class="sub">${esc(A.fam)}</span></span></div><div class="hero"><p class="lb">${+ym.slice(5)}월에 내가 결제한 돈</p>${bigN(t)}<p class="cmp">${all?`가족 지출의 ${Math.round(t/all*100)}%예요`:''}</p></div>
   <div class="duo"><div><span class="sub">${ym.slice(0,4)}년에 결제한 돈</span><b>${won(y)}</b></div><div><span class="sub">${+ym.slice(5)}월에 받은 돈</span><b class="in">${won(inn)}</b></div></div>
   </div>`+sec(`${r.length?`<div class="bars" style="margin:0">${r.slice(0,5).map(([id,s])=>`<div class="bar" style="--c:${cc(id)[0]}"><span class="row"><b>${esc(cat('out',id).n)}</b><b>${won(s)}</b></span><div class="tr"><u style="width:${s/r[0][1]*100}%"></u></div></div>`).join('')}</div>`:''}<button class="btn g" style="width:100%;margin-top:14px" data-open="minelist">${+ym.slice(5)}월 내 내역 보기</button>`)
-  +sec(`<h2>내 설정</h2>${li('prof','내 이름 바꾸기')}${li('alert','알림')}`)
-  +sec(`<h2>우리 가족</h2>${li('invite','가족 초대하기')}${li('family','구성원 보기')}${li('fixed','고정지출 관리')}${li('cats','지출 분류 바꾸기','data-t="out"')}${li('cats','수입 분류 바꾸기','data-t="in"')}${li('csv','내역 엑셀용으로 받기')}${li('rec','복구 코드 만들기')}<button class="li" data-open="leave"><b style="color:var(--bad)">가족 나가기</b><span class="sub">›</span></button>`);
+  +sec(`<h2>내 설정</h2>${li('photo','프로필 사진')}${li('prof','내 이름 바꾸기')}${li('alert','알림')}`)
+  +sec(`<h2>우리 가족</h2>${li('invite','가족 초대하기')}${li('family','구성원 보기')}${li('fixed','고정지출 관리')}${li('cats','지출 분류 바꾸기','data-t="out"')}${li('cats','수입 분류 바꾸기','data-t="in"')}${li('csv','가계부 엑셀 받기')}${li('rec','복구 코드 만들기')}<button class="li" data-open="leave"><b style="color:var(--bad)">가족 나가기</b><span class="sub">›</span></button>`);
 };
 
 function cum(){
@@ -382,7 +385,7 @@ const bad=m=>{throw {msg:m}};
 const ref=(m,id)=>db.doc(path(m)+'/'+id), fresh=c=>db.collection(c).doc().id;
 
 /* 각 창: {t 제목, h 내용, save(d) → 완료 문구, del() → 완료 문구} */
-let next=null;
+let next=null, shot='';
 const AL={rec:true,hour:21,sum:true,fix:true,big:true,month:true,lim:100000};
 const S={
 tx({id,m,date}={}){
@@ -457,6 +460,8 @@ joinrec(){return {t:'복구 코드로 들어가기',pre:1,h:F.txt('code','복구
   async save(d){const x=await api('peek',{code:d.code});next=['whoami',{code:d.code,...x}];return ['']}}},
 whoami({code,fam,members=[]}){return {t:fam,pre:1,h:`<p class="sub" style="margin-bottom:12px">누구로 들어갈까요?</p><div class="ppl" role="radiogroup">${members.map(m=>`<label><input type="radio" name="mem" value="${esc(m.id)}"><span>${esc(m.name)}<small>${m.joined?'이미 쓰는 중 · 폰을 바꿨을 때':''}</small></span></label>`).join('')}<label><input type="radio" name="mem" value="" id="f-new"><span>새 구성원으로 들어가기</span></label></div><div id="nm" hidden>${F.txt('name','내 이름','','이름이나 애칭','maxlength="10"')}</div>`+F.act(0,'들어가기'),
   async save(d){if(!('mem' in d))bad('이름을 골라 주세요.');if(!d.mem&&!d.name.trim())bad('이름을 적어 주세요.');const x=await api('join',{code,mem:d.mem,name:d.name});await enter(x.t);return ['들어왔어요']}}},
+photo(){return {t:'프로필 사진',h:`<div class="pv"><div id="pvw">${av(me)}</div><label class="pk">사진 고르기<input type="file" id="f-pic" accept="image/*"></label></div>`+F.act(pics[me]&&'사진 지우기'),
+  async save(){if(!shot)bad('먼저 사진을 골라 주세요.');await wr(()=>api('pic',{data:shot}));shot='';await sync(1);return ['사진을 바꿨어요']},async del(){await wr(()=>api('pic',{data:null}));await sync(1);return ['사진을 지웠어요']}}},
 prof(){return {t:'내 이름 바꾸기',h:F.txt('name','내 이름',mem(me)?.name,'','maxlength="10"')+'<p class="sub" style="margin-bottom:12px">지금까지 적은 내역에도 새 이름으로 보여요.</p>'+F.act(),async save(d){await api('name',{name:d.name});await sync(1);return ['저장했어요']}}},
 invite({code,exp}={}){
   const u=location.origin+location.pathname, t=exp&&new Date(exp);
@@ -465,17 +470,17 @@ invite({code,exp}={}){
   async save(){next=['invite',await api('invite')];return ['']}};
 },
 rec({code}={}){return {t:'복구 코드',h:code?`<p>이 코드를 폰 밖의 안전한 곳에 적어 두세요. 다시 보여드리지 않아요.</p><p class="code l">${esc(code)}</p><p class="sub">아는 사람은 누구나 가계부에 들어올 수 있으니 공유하지 마세요. 새로 만들면 예전 코드는 못 써요.</p>`:`<p style="margin-bottom:18px">가족 모두가 폰을 잃어버리거나 앱을 지웠을 때 가계부를 되찾는 코드예요. 만들면 예전 복구 코드는 못 쓰게 돼요.</p>`+F.act(0,'복구 코드 만들기'),async save(){next=['rec',await api('rec')];return ['']}}},
-family(){return {t:'구성원',h:P().filter(m=>m.active).map(m=>`<div class="li"><span><b>${esc(m.name)}${m.id===me?' (나)':''}</b><br><span class="sub">${m.owner?'가족을 만든 사람':m.joined?'함께 쓰는 중':'아직 들어오지 않았어요'}</span></span>${A.owner&&m.id!==me?`<button type="button" class="lnk" style="color:var(--bad)" data-open="kick" data-id="${esc(m.id)}">내보내기</button>`:''}</div>`).join('')+`<div style="height:18px"></div>`+F.txt('fam','가족 이름',A.fam,'','maxlength="20"')+F.txt('name','구성원 추가 (선택)','','폰 없는 아이도 추가할 수 있어요','maxlength="10"')+F.act(),
+family(){return {t:'구성원',h:P().filter(m=>m.active).map(m=>`<div class="li">${av(m.id)}<span style="flex:1"><b>${esc(m.name)}${m.id===me?' (나)':''}</b><br><span class="sub">${m.owner?'가족을 만든 사람':m.joined?'함께 쓰는 중':'아직 들어오지 않았어요'}</span></span>${A.owner&&m.id!==me?`<button type="button" class="lnk" style="color:var(--bad)" data-open="kick" data-id="${esc(m.id)}">내보내기</button>`:''}</div>`).join('')+`<div style="height:18px"></div>`+F.txt('fam','가족 이름',A.fam,'','maxlength="20"')+F.txt('name','구성원 추가 (선택)','','폰 없는 아이도 추가할 수 있어요','maxlength="10"')+F.act(),
   async save(d){if(!d.fam.trim())bad('가족 이름을 적어 주세요.');if(d.name.trim())await api('addm',{name:d.name});if(d.fam.trim()!==A.fam)await api('fam',{name:d.fam});await sync(1);return ['저장했어요']}}},
 kick({id}={}){return {t:'구성원 내보내기',back:'family',h:`<p style="margin-bottom:18px"><b>${esc(name(id))}</b>님은 더 이상 가계부를 볼 수 없어요. 적은 내역은 남아요.</p>`+F.act(0,'내보내기'),async save(){await api('kick',{mem:id});await sync(1);return ['내보냈어요']}}},
 leave(){
   const lastOne=!P().some(m=>m.active&&m.joined&&m.id!==me);
-  return {t:'가족 나가기',h:`<p style="margin-bottom:18px">${lastOne?`<b>마지막 구성원이에요.</b> 나가면 ${esc(A.fam)}의 모든 내역이 지워지고 되살릴 수 없어요. 필요하면 먼저 엑셀용 파일로 받아 두세요.`:'이 폰에서 가계부를 볼 수 없게 돼요. 내가 적은 내역은 가족 가계부에 남아요. 다시 들어오려면 새 가족코드가 필요해요.'}</p>`+(lastOne?`<label class="li" style="margin-bottom:14px"><b>모두 지워지는 것을 확인했어요</b><input type="checkbox" class="ck" id="f-ok" name="ok" value="1"></label>`:'')+F.act(0,lastOne?'모두 지우고 나가기':'나가기'),
+  return {t:'가족 나가기',h:`<p style="margin-bottom:18px">${lastOne?`<b>마지막 구성원이에요.</b> 나가면 ${esc(A.fam)}의 모든 내역이 지워지고 되살릴 수 없어요. 필요하면 먼저 엑셀로 받아 두세요.`:'이 폰에서 가계부를 볼 수 없게 돼요. 내가 적은 내역은 가족 가계부에 남아요. 다시 들어오려면 새 가족코드가 필요해요.'}</p>`+(lastOne?`<label class="li" style="margin-bottom:14px"><b>모두 지워지는 것을 확인했어요</b><input type="checkbox" class="ck" id="f-ok" name="ok" value="1"></label>`:'')+F.act(0,lastOne?'모두 지우고 나가기':'나가기'),
   async save(d){if(lastOne&&!d.ok)bad('확인을 켜 주세요.');try{await api('leave',{wipe:lastOne&&!!d.ok})}catch(e){if(e.code!=='last')throw e;await sync(1);next=['leave'];return ['']}out();return ['가족에서 나왔어요']}};
 },
 csv(){
   const Y=new Date().getFullYear(), top=Math.max(Y,+ym.slice(0,4));
-  return {t:'내역 엑셀용으로 받기',h:`<div class="two">${F.sel('y','연도',Array.from({length:top-Y+6},(_,i)=>[top-i,top-i+'년']),ym.slice(0,4))}${F.sel('m','기간',[['','1년 전체'],...Array.from({length:12},(_,i)=>[p2(i+1),i+1+'월'])],ym.slice(5))}</div><p class="sub" style="margin-bottom:14px">엑셀이나 구글 시트에서 열 수 있는 CSV 파일이에요. 가족 모두의 지출과 수입이 들어가요.</p>`+F.act(0,'파일 받기'),
+  return {t:'가계부 엑셀 받기',h:`<div class="two">${F.sel('y','연도',Array.from({length:top-Y+6},(_,i)=>[top-i,top-i+'년']),ym.slice(0,4))}${F.sel('m','기간',[['','1년 전체'],...Array.from({length:12},(_,i)=>[p2(i+1),i+1+'월'])],ym.slice(5))}</div><p class="sub" style="margin-bottom:14px">엑셀이나 구글 시트에서 열 수 있어요. 가족 모두의 지출과 수입이 들어가요.</p>`+F.act(0,'파일 받기'),
   async save(d){const n=await csv(d.y,d.m);return [n+'건을 파일로 만들었어요']}};
 },
 find(){for(let k=0;k<12;k++)need(shift(today().slice(0,7),-k));return {t:'내역 검색',h:F.txt('q','최근 12개월에서 찾기','','메모, 분류, 금액')+'<div id="res"></div>'}},
@@ -495,7 +500,7 @@ const saveConf=n=>wr(()=>D.conf?.home?db.doc('conf/home').update(n):db.doc('conf
 
 let now=null;
 function open(k,arg={},draft){
-  const s=S[k](arg); if(state!=='on'&&!s.pre)return; now={k,arg,s}; $('#dt').textContent=s.t; $('#bd').innerHTML=s.h; $('#fm').scrollTop=0;
+  shot=''; const s=S[k](arg); if(state!=='on'&&!s.pre)return; now={k,arg,s}; $('#dt').textContent=s.t; $('#bd').innerHTML=s.h; $('#fm').scrollTop=0;
   const dlg=$('#dlg'); dlg.classList.toggle('top',!!s.top); if(!dlg.open)dlg.showModal(); dlg.scrollTop=0;
   if(draft){if(draft.type&&$('#cats'))$('#cats').innerHTML=catg(draft.type,draft.cat);for(const el of $('#fm').elements)if(el.type==='checkbox')el.checked=el.name in draft;else if(el.name in draft)el.type==='radio'?el.checked=el.value===draft[el.name]:el.value=draft[el.name]}
   else if(k==='tx'&&!arg.id||k==='put')$('#f-amt').focus(); else if(k==='find')$('#f-q').focus(); else $('#x').focus();
@@ -511,6 +516,12 @@ async function run(fn,b){
   finally{bs.forEach(x=>x.disabled=false);b.textContent=o}
 }
 $('#fm').addEventListener('submit',e=>{e.preventDefault();if(!now?.s.save||$('#ok')?.disabled)return;const d=Object.fromEntries(new FormData(e.target));run(()=>now.s.save(d),$('#ok'))});
+$('#fm').addEventListener('change',async e=>{
+  const f=e.target.files?.[0]; if(e.target.id!=='f-pic'||!f)return; $('#err').textContent='';
+  try{const im=new Image(),u=URL.createObjectURL(f);im.src=u;await im.decode();const n=Math.min(im.naturalWidth,im.naturalHeight),c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,256,256);g.imageSmoothingQuality='high';g.drawImage(im,(im.naturalWidth-n)/2,(im.naturalHeight-n)/2,n,n,0,0,256,256);URL.revokeObjectURL(u);
+    let q=.85;do{shot=c.toDataURL('image/jpeg',q);q-=.15}while(shot.length>55000&&q>.2);$('#pvw').innerHTML=`<img class="av" src="${shot}" alt="고른 사진">`}
+  catch{shot='';$('#err').textContent='이 사진은 열 수 없어요. 다른 사진을 골라 주세요.'}
+});
 $('#fm').addEventListener('input',e=>{
   const t=e.target;
   if(t.name==='amt'){const n=t.value.replace(/\D/g,'').slice(0,12);t.value=n?com(n):''}
@@ -518,14 +529,29 @@ $('#fm').addEventListener('input',e=>{
   if(t.name==='type'&&$('#cats')){$('#cats').innerHTML=catg(t.value);$('[name=who]').closest('fieldset').firstElementChild.textContent=whoL(t.value)}
   if(t.name==='q'){const q=t.value.trim().toLowerCase(),n=q.replace(/[,원]/g,'');let l=[];if(q)for(const m of [...M.keys()].sort().reverse())l.push(...entries(m).filter(x=>!x.fut&&[x.memo,cat(x.type,x.cat).n,name(x.who)].some(s=>String(s||'').toLowerCase().includes(q))||(/^\d+$/.test(n)&&String(x.amt).includes(n))));$('#res').innerHTML=q?(l.length?`<p class="sub">${l.length}건 · 지출 ${won(sum(l.filter(x=>x.type==='out')))}</p>`+days(l.slice(0,200)):'<p class="sub">찾는 내역이 없어요</p>'):''}
 });
+/* 엑셀 파일 만들기: 표 하나짜리 xlsx (압축 없는 zip) */
+function xlsx(title,rows,widths){
+  const X=v=>String(v).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffe\uffff]/g,'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]), L='ABCDEFGHIJ', H='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>', M='http://schemas.openxmlformats.org/', O=M+'officeDocument/2006/relationships', S=M+'spreadsheetml/2006/main', R=M+'package/2006/relationships';
+  const body=rows.map((r,i)=>`<row r="${i+1}">`+r.map((v,j)=>typeof v==='number'?`<c r="${L[j]}${i+1}" s="2"><v>${v}</v></c>`:`<c r="${L[j]}${i+1}" t="inlineStr"${i?'':' s="1"'}><is><t xml:space="preserve">${X(v)}</t></is></c>`).join('')+'</row>').join('');
+  const files={'[Content_Types].xml':`<Types xmlns="${M}package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>`,
+    '_rels/.rels':`<Relationships xmlns="${R}"><Relationship Id="rId1" Type="${O}/officeDocument" Target="xl/workbook.xml"/></Relationships>`,
+    'xl/workbook.xml':`<workbook xmlns="${S}" xmlns:r="${O}"><sheets><sheet name="${X(title)}" sheetId="1" r:id="rId1"/></sheets></workbook>`,
+    'xl/_rels/workbook.xml.rels':`<Relationships xmlns="${R}"><Relationship Id="rId1" Type="${O}/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="${O}/styles" Target="styles.xml"/></Relationships>`,
+    'xl/styles.xml':`<styleSheet xmlns="${S}"><fonts count="2"><font><sz val="11"/><name val="맑은 고딕"/></font><font><b/><sz val="11"/><name val="맑은 고딕"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFFFE8EE"/></patternFill></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="3"><xf xfId="0"/><xf xfId="0" fontId="1" fillId="2" applyFont="1" applyFill="1"/><xf xfId="0" numFmtId="3" applyNumberFormat="1"/></cellXfs></styleSheet>`,
+    'xl/worksheets/sheet1.xml':`<worksheet xmlns="${S}"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${widths.map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join('')}</cols><sheetData>${body}</sheetData><autoFilter ref="A1:${L[rows[0].length-1]}${rows.length}"/></worksheet>`};
+  const T=Array.from({length:256},(_,n)=>{for(let k=0;k<8;k++)n=n&1?0xedb88320^(n>>>1):n>>>1;return n>>>0}), te=new TextEncoder(), out=[], dir=[]; let at=0;
+  const rec=(sig,mid,name,extra)=>{const b=new DataView(new ArrayBuffer(sig===0x04034b50?30:46));b.setUint32(0,sig,true);let o=4;if(sig!==0x04034b50){b.setUint16(o,20,true);o+=2}b.setUint16(o,20,true);b.setUint16(o+2,0x800,true);b.setUint16(o+8,0x21,true);b.setUint32(o+10,mid.crc,true);b.setUint32(o+14,mid.n,true);b.setUint32(o+18,mid.n,true);b.setUint16(o+22,name.length,true);if(extra!=null)b.setUint32(42,extra,true);return new Uint8Array(b.buffer)};
+  for(const [k,v] of Object.entries(files)){const n=te.encode(k),d=te.encode(H+v);let c=~0;for(const x of d)c=T[(c^x)&255]^(c>>>8);const m={crc:~c>>>0,n:d.length};out.push(rec(0x04034b50,m,n),n,d);dir.push(rec(0x02014b50,m,n,at),n);at+=30+n.length+d.length}
+  const dn=dir.reduce((a,x)=>a+x.length,0),e=new DataView(new ArrayBuffer(22)),N=Object.keys(files).length;e.setUint32(0,0x06054b50,true);e.setUint16(8,N,true);e.setUint16(10,N,true);e.setUint32(12,dn,true);e.setUint32(16,at,true);
+  return new Blob([...out,...dir,e.buffer]);
+}
 async function csv(y,mo){
   const ms=mo?[y+'-'+mo]:Array.from({length:12},(_,i)=>y+'-'+p2(i+1)), rows=[];
   await Promise.all(ms.map(async m=>{need(m);if(!M.get(m).docs){const s=await db.collection(path(m)).get();M.get(m).docs=s.docs.map(d=>({...d.data(),id:d.id}))}}));
   for(const m of ms)rows.push(...entries(m).filter(e=>!e.fut).reverse());
   if(!rows.length)bad('이 기간에는 적은 내역이 없어요.');
-  const q=s=>{s=String(s??'');if(/^[=+\-@]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};
-  const t='\ufeff'+[['날짜','구분','분류','금액','누가','메모'].map(q).join(','),...rows.map(e=>[q(e.date),q(e.type==='in'?'수입':'지출'),q(cat(e.type,e.cat).n),num(e.amt),q(name(e.who)),q(e.memo)].join(','))].join('\r\n');
-  try{await save(new File([t],'gagyebu-'+y+(mo?'-'+mo:'')+'.csv',{type:'text/csv'}))}catch(e){bad(e?.name==='AbortError'?'받기를 취소했어요.':'파일을 받지 못했어요. 다시 눌러 주세요.')}
+  const f=xlsx('가계부',[['날짜','구분','분류','금액','결제한 사람','메모'],...rows.map(e=>[e.date,e.type==='in'?'수입':'지출',cat(e.type,e.cat).n,num(e.amt),name(e.who),e.memo||''])],[12,8,14,13,13,30]);
+  try{await save(new File([f],'gagyebu-'+y+(mo?'-'+mo:'')+'.xlsx',{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}))}catch(e){bad(e?.name==='AbortError'?'받기를 취소했어요.':'파일을 받지 못했어요. 다시 눌러 주세요.')}
   return rows.length;
 }
 document.addEventListener('click',e=>{
@@ -550,7 +576,7 @@ document.addEventListener('click',e=>{
 /* 서버 연결 */
 const API=window.__API||'/api', LS={get(k){try{return JSON.parse(localStorage.getItem('gb.'+k))}catch{return null}},set(k,v){try{localStorage.setItem('gb.'+k,JSON.stringify(v))}catch{}},clear(){try{for(const k of Object.keys(localStorage))if(k.startsWith('gb.')||k==='seen')localStorage.removeItem(k)}catch{}}};
 const ios=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1), standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
-let tok=LS.get('t'), V0=0, inst=null, reg=null, pushOn=false;
+let tok=LS.get('t'), V0=0 /* 내역 버전 */, VM=-1 /* 가족 정보 버전 */, inst=null, reg=null, pushOn=false;
 async function api(op,b={}){
   let res,x; const used=tok; try{res=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({...b,op,...(tok?{t:tok}:{})}),signal:AbortSignal.timeout(20000)});x=await res.json()}catch{throw {code:'unavailable'}}
   if(res.ok)return x; if(res.status===401&&used&&used===tok){out();toast('가족에서 나와 있어요. 다시 들어와 주세요.')} throw {code:x.code||'unavailable',msg:x.msg};
@@ -575,18 +601,23 @@ async function put(op,c,id,data){
 const DB={doc(p){const i=p.lastIndexOf('/'),c=p.slice(0,i),id=p.slice(i+1);return {id,set:d=>put('set',c,id,d),update:d=>put('upd',c,id,d),delete:()=>put('del',c,id)}},
   collection:c=>({doc:()=>({id:Date.now().toString(36)+Math.random().toString(36).slice(2,8)}),get:()=>new Promise(r=>{box(c).wait.push(r);want(c)}),onSnapshot(f){const b=box(c);b.subs.push(f);if(b.docs)setTimeout(()=>f(snap(b)));want(c)}})};
 const keep=()=>LS.set('me',A);
+/* 프로필 사진: 바뀐 것만 받아서 이 폰에 보관한다 */
+async function photos(){
+  const miss=[];for(const m of P()){const c=m.pv&&LS.get('pic.'+m.id);if(!m.pv)delete pics[m.id];else if(c?.pv===m.pv)pics[m.id]=c.d;else miss.push(m)}
+  if(!miss.length)return; try{const mine=tok,x=await api('pics',{ids:miss.map(m=>m.id)});if(mine!==tok)return;for(const m of miss)if(x.pics[m.id]){pics[m.id]=x.pics[m.id];LS.set('pic.'+m.id,{pv:m.pv,d:x.pics[m.id]})}draw()}catch{}
+}
 let busy=false;
 async function sync(full){
   if(!tok||(busy&&!full))return; busy=true;
-  try{const mine=tok;if(full!==1){const x=await api('ver');if(mine!==tok)return;if(num(x.un)!==num(A.un)){A.un=x.un;keep();draw()}if(x.v===V0)return}
-    const a=await api('me'); if(mine!==tok)return; A=a;me=a.me;keep(); if(a.v>V0){V0=a.v;for(const [c] of C)want(c)} draw();
+  try{const mine=tok;if(full!==1){const x=await api('ver');if(mine!==tok)return;if(num(x.un)!==num(A.un)){A.un=x.un;keep();draw()}if(x.v===V0&&x.v===VM)return}
+    const a=await api('me'); if(mine!==tok)return; VM=a.v;A=a;me=a.me;keep();await photos(); if(a.v>V0){V0=a.v;for(const [c] of C)want(c)} draw();
   }catch(e){if(full===1)throw e}finally{busy=false}
 }
-async function enter(t){LS.clear();tok=t;LS.set('t',t);V0=0;await sync(1);begin();$('#dlg').close();scrollTo(0,0);navigator.storage?.persist?.()}
+async function enter(t){LS.clear();tok=t;LS.set('t',t);V0=0;VM=-1;await sync(1);begin();$('#dlg').close();scrollTo(0,0);navigator.storage?.persist?.()}
 function begin(){state='on';tab='home';wf='all';db=DB;for(const k of Object.keys(D))sub(db.collection(k),s=>{D[k]=Object.fromEntries(s.docs.map(x=>[x.id,x.data()]))},k);need(ym);checkPush();draw()}
 function out(){
   reg?.pushManager?.getSubscription().then(s=>s?.unsubscribe()).catch(()=>{}); pushOn=false;
-  tok=null;V0=0;LS.clear();C.clear();M.clear();q.clear();for(const k in D)D[k]=null;for(const k in live)delete live[k];warn.clear();A={members:[]};me='';db=null;state='gate';if($('#dlg').open)close();tips();draw();
+  tok=null;V0=0;VM=-1;LS.clear();C.clear();M.clear();q.clear();for(const k in D)D[k]=null;for(const k in live)delete live[k];warn.clear();A={members:[]};me='';db=null;for(const k in pics)delete pics[k];state='gate';if($('#dlg').open)close();tips();draw();
 }
 const bytes=s=>Uint8Array.from(atob((s+'==='.slice((s.length+3)%4)).replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt());
 async function checkPush(){
@@ -611,7 +642,7 @@ if('serviceWorker' in navigator){
   navigator.serviceWorker.addEventListener('message',()=>sync());
   navigator.serviceWorker.register('sw.js').then(r=>{reg=r;if(tok)checkPush()}).catch(()=>{});
 }
-if(tok){A=LS.get('me')||A;me=A.me||'';if(me)begin();sync(1).then(()=>{if(tok&&state!=='on')begin()}).catch(()=>{if(tok&&!me){warn.add('boot');draw();setTimeout(()=>location.reload(),8000)}})}else{state='gate';tips()}
+if(tok){A=LS.get('me')||A;me=A.me||'';for(const m of P()){const c=m.pv&&LS.get('pic.'+m.id);if(c)pics[m.id]=c.d}if(me)begin();sync(1).then(()=>{if(tok&&state!=='on')begin()}).catch(()=>{if(tok&&!me){warn.add('boot');draw();setTimeout(()=>location.reload(),8000)}})}else{state='gate';tips()}
 paint();
 }
 </script>
