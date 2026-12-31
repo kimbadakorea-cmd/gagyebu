@@ -15,3 +15,4 @@ create table sent (mem text not null references mem(id) on delete cascade, day t
 create table noti (id integer primary key, mem text not null references mem(id) on delete cascade, title text not null, body text not null, at integer not null, who text);
 create index noti_mem on noti(mem, at);
 create table pic (mem text primary key references mem(id) on delete cascade, data text not null);
+create index doc_ev on doc(fam, json_extract(data,'$.ev')) where json_extract(data,'$.ev') is not null;

@@ -49,7 +49,7 @@ const addMem = (db, id, fam, name, joined, owner) => q(db, "insert into mem(id,f
 const mems = async (db, fam) => (await all(db, "select id,name,active,joined,owner,pv from mem where fam=? order by n, id", fam)).map((m) => ({ ...m, active: !!m.active, joined: !!m.joined, owner: !!m.owner }));
 
 /* 알림 */
-const PREF = { rec: true, sum: true, fix: true, big: true, month: true, hour: 21, lim: 100000 };
+const PREF = { rec: true, sum: true, fix: true, ev: true, big: true, month: true, hour: 21, lim: 100000 };
 const prefs = (p) => ({ ...PREF, ...JSON.parse(p || "{}") });
 let keys = null;
 async function getKeys(db) {
@@ -87,7 +87,7 @@ const addDay = (d, n) => new Date(Date.parse(d + "T00:00:00Z") + n * DAY).toISOS
 const addMon = (m, n) => new Date(Date.UTC(+m.slice(0, 4), +m.slice(5) - 1 + n, 1)).toISOString().slice(0, 7);
 export async function digest(db, fam, today, p) {
   const D = p.hour >= 12 ? today : addDay(today, -1), F = addDay(D, 1), end = p.month && today.endsWith("-01"), m1 = addMon(today.slice(0, 7), -1), m2 = addMon(m1, -1);
-  const ms = [...new Set([D.slice(0, 7), F.slice(0, 7), ...(end ? [m1, m2] : [])])], cols = ["fixed", "conf", ...ms.map((m) => `ledger/${m}/tx`)];
+  const ms = [...new Set([D.slice(0, 7), F.slice(0, 7), ...(end ? [m1, m2] : [])])], cols = ["fixed", "conf", "event", ...ms.map((m) => `ledger/${m}/tx`)];
   const [a, b] = await db.batch([q(db, "select id,name from mem where fam=?", fam), q(db, `select col,id,data from doc where fam=? and col in (${cols.map(() => "?").join()})`, fam, ...cols)]);
   const names = Object.fromEntries(a.results.map((r) => [r.id, r.name])), docs = {}; for (const r of b.results) (docs[r.col] ||= {})[r.id] = JSON.parse(r.data);
   const label = (id) => (docs.conf?.home?.out || []).find((x) => x.id === id)?.n || CAT[id] || "기타";
@@ -105,6 +105,7 @@ export async function digest(db, fam, today, p) {
   if (p.sum && day.length) lines.push(`${late ? "오늘" : "어제"} ${won(sum(day))} 썼어요. ${who(day)}`);
   if (p.big) { const l = day.filter((e) => Number(e.amt) >= p.lim); if (l.length) lines.push("큰 금액: " + l.slice(0, 3).map((e) => `${e.memo || label(e.cat)} ${won(e.amt)}`).join(", ")); }
   if (p.fix) { const l = month(F.slice(0, 7)).filter((e) => e.fixed && e.date === F); if (l.length) lines.push(`${late ? "내일" : "오늘"} 나갈 돈: ` + l.map((e) => `${e.memo || label(e.cat)} ${won(e.amt)}`).join(", ")); }
+  if (p.ev) { const l = Object.values(docs.event || {}).filter((e) => e.from === F); if (l.length) lines.push(`${late ? "내일" : "오늘"} 일정: ` + l.slice(0, 5).map((e) => (e.time ? e.time + " " : "") + e.title).join(", ")); }
   if (end) {
     const o = month(m1), t = sum(o), y = sum(month(m2));
     if (t) { const g = {}; for (const e of o) g[e.cat] = (g[e.cat] || 0) + Number(e.amt); const top = Object.entries(g).sort((a, b) => b[1] - a[1])[0]; lines.push(`${+m1.slice(5)}월 결산 ${won(t)}${y ? ` (전달보다 ${won(Math.abs(t - y))} ${t > y ? "더" : "덜"})` : ""}. ${who(o)}. 가장 많이 쓴 곳은 ${label(top[0])}`); }
@@ -122,7 +123,7 @@ async function hourly(db, time) {
 }
 
 /* 문서 저장 */
-const COL = /^(ledger\/\d{4}-(0[1-9]|1[0-2])\/tx|fixed|asset|goal|conf)$/, ID = /^[\w-]{1,40}$/;
+const COL = /^(ledger\/\d{4}-(0[1-9]|1[0-2])\/tx|fixed|asset|goal|conf|event)$/, ID = /^[\w-]{1,40}$/;
 async function write(db, me, b, later) {
   if (!COL.test(b.col) || !ID.test(b.id)) bad("저장할 수 없는 내용이에요.");
   const { col, id, data } = b, fam = me.fam, K = [fam, col, id];
@@ -141,6 +142,7 @@ async function write(db, me, b, later) {
     await tellOthers(db, me, `${me.name}님이 ${inn ? "수입" : "지출"}을 적었어요`, `${data.memo || cat} ${won(data.amt)}${w && w.name !== me.name ? ` · ${w.name} ${inn ? "받음" : "결제"}` : ""}`, inn ? 0 : Number(data.amt));
   })());
   else if (col === "fixed" && !old) { const x = data.vers?.at(-1); if (x) tell(`${me.name}님이 고정${x.type === "in" ? "수입" : "지출"}을 등록했어요`, `${x.name} 매달 ${x.day}일 ${won(x.amt)}`); }
+  else if (col === "event" && !old) tell(`${me.name}님이 일정을 추가했어요`, `${data.title} · ${String(data.from).slice(5).replace("-", "/")}${data.to !== data.from ? " ~ " + String(data.to).slice(5).replace("-", "/") : ""}${data.time ? " " + data.time : ""}`);
   else if (col === "goal" && old && "saved" in data) { const d = Number(data.saved) - Number(old.saved || 0); if (d) tell(old.name, `${me.name}님이 ${won(Math.abs(d))} ${d > 0 ? "넣었어요" : "뺐어요"}. 모은 돈 ${won(data.saved)}`); }
   else if (col === "goal" && !old) tell(`${me.name}님이 저축 목표를 만들었어요`, `${data.name} ${won(data.target)}`);
   return out;
@@ -173,6 +175,8 @@ async function handle(db, b, ip, later) {
       if (cols.length) for (const r of await all(db, `select col,id,data from doc where fam=? and col in (${cols.map(() => "?").join()})`, fam, ...cols)) docs[r.col][r.id] = JSON.parse(r.data);
       return { v: me.v, docs };
     }
+    case "evs": { const X = "json_extract(data,'$.ev')"; return { s: Object.fromEntries((await all(db, `select ${X} as e, sum(case when json_extract(data,'$.type')='out' then json_extract(data,'$.amt') else 0 end) as o, count(*) as n from doc where fam=? and ${X} is not null group by e`, fam)).map((r) => [r.e, { out: r.o, n: r.n }])) }; }
+    case "evlist": { const X = "json_extract(data,'$.ev')"; return { list: (await all(db, `select col,id,data from doc where fam=? and ${X} is not null and ${X}=? limit 1000`, fam, String(b.id))).map((r) => ({ m: r.col.split("/")[1], id: r.id, data: JSON.parse(r.data) })) }; }
     case "set": case "upd": case "del": return write(db, me, b, later);
     case "name": { const n = text(b.name, 10, "이름"), l = await active(), id = me.id; if (l.some((x) => x.name === n && x.id !== id)) bad("이미 있는 이름이에요."); await run(db, "update mem set name=? where id=?", n, id); return { v: await bump(db, fam) }; }
     case "pic": {
@@ -182,7 +186,7 @@ async function handle(db, b, ip, later) {
     }
     case "pics": { const ids = (Array.isArray(b.ids) ? b.ids : []).slice(0, 20).map(String); return { pics: ids.length ? Object.fromEntries((await all(db, `select p.mem, p.data from pic p join mem m on m.id=p.mem where m.fam=? and p.mem in (${ids.map(() => "?").join()})`, fam, ...ids)).map((x) => [x.mem, x.data])) : {} }; }
     case "fam": await run(db, "update fam set name=? where id=?", text(b.name, 20, "가족 이름"), fam); return { v: await bump(db, fam) };
-    case "prefs": { const p = {}, x = b.prefs || {}; for (const k of ["rec", "sum", "fix", "big", "month"]) p[k] = !!x[k]; p.hour = Math.min(23, Math.max(0, Math.trunc(+x.hour) || 0)); p.lim = Math.max(1, Math.trunc(+x.lim) || PREF.lim); await run(db, "update mem set prefs=? where id=?", JSON.stringify(p), me.id); return { prefs: p }; }
+    case "prefs": { const p = {}, x = b.prefs || {}; for (const k of ["rec", "sum", "fix", "ev", "big", "month"]) p[k] = !!x[k]; p.hour = Math.min(23, Math.max(0, Math.trunc(+x.hour) || 0)); p.lim = Math.max(1, Math.trunc(+x.lim) || PREF.lim); await run(db, "update mem set prefs=? where id=?", JSON.stringify(p), me.id); return { prefs: p }; }
     case "addm": { const n = text(b.name, 10, "이름"), l = await active(); if (l.length >= 8) bad("가족은 8명까지예요."); if (l.some((x) => x.name === n)) bad("이미 있는 이름이에요."); await addMem(db, "m" + rnd(6), fam, n, 0, 0).run(); return { v: await bump(db, fam) }; }
     case "invite": {
       const now = Date.now(), exp = now + 30 * MIN; await run(db, "delete from code where fam=? or exp < ?", fam, now);
